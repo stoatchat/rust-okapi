@@ -162,11 +162,11 @@ pub fn merge_components(
     }
 }
 
-pub fn merge_tags(s1: &mut Vec<Tag>, s2: &[Tag]) -> Result<Vec<Tag>, MergeError> {
+pub fn merge_tags(s1: &mut Vec<Tag>, s2: &[Tag]) -> Result<(), MergeError> {
     // Create a `Map` so we can easily merge tag names.
     let mut new_tags: Map<String, Tag> = Map::new();
     // Add all s1 tags
-    for tag in s1 {
+    for tag in s1.iter() {
         match new_tags.entry(tag.name.clone()) {
             MapEntry::Occupied(mut entry) => {
                 let current_value = entry.get_mut();
@@ -204,7 +204,9 @@ pub fn merge_tags(s1: &mut Vec<Tag>, s2: &[Tag]) -> Result<Vec<Tag>, MergeError>
             unreachable!("List sizes or same list do not match.");
         }
     }
-    Ok(new_tags_vec)
+
+    *s1 = new_tags_vec.to_owned();
+    Ok(())
 }
 
 pub fn merge_tag(s1: &mut Tag, s2: &Tag) -> Result<(), MergeError> {
